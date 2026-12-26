@@ -924,3 +924,13 @@ describe('buildTreeGraph with only the direct line', () => {
     ]);
   });
 });
+
+describe('buildTreeGraph depth', () => {
+  it('draws every generation when the depth is unlimited', () => {
+    const persons = Array.from({ length: 11 }, (_, index) => person(`P${index}`));
+    const families = persons.slice(1).map((child, index) => family(`F${index}`, [`P${index}`], [child.id]));
+    const drawn = (generations: number) => buildTreeGraph('P5', persons, families, generations)?.persons.length;
+    expect(drawn(Infinity)).toBe(11);
+    expect(drawn(2)).toBe(5);
+  });
+});

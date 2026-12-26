@@ -1,14 +1,8 @@
 import type { FactRecord, FamilyRecord, PersonRecord, NewRecord } from '@doru/domain';
 import { compareFamilyChildren, compareFamilyPartners, compareFamilyUnions, parentFamilyRank } from '@doru/domain';
 
-/** Fixed depth of the tree view, matching the previous canvas. */
-export const FAMILY_TREE_GENERATIONS = 4;
-
-/**
- * Depth of the direct-line view. Without side cards there is room for every
- * known generation; the cap only bounds trees with many repeated ancestors.
- */
-export const DIRECT_LINE_GENERATIONS = 12;
+/** Depth used when the caller does not choose one. */
+const DEFAULT_GENERATIONS = 4;
 
 export type FamilyTreeRole = 'focus' | 'ancestor' | 'descendant' | 'side';
 export type FamilyTreeLine = 'paternal' | 'maternal' | null;
@@ -58,7 +52,7 @@ interface Index {
 /**
  * Builds the card/union view around `focusId`.
  *
- * The direct trunk goes four generations up and four down. For every direct
+ * The direct trunk goes `generations` up and down; `Infinity` shows them all. For every direct
  * person, siblings and spouses are added as side cards. Side cards never
  * recurse: they only carry a hint when they have hidden relatives.
  *
@@ -72,7 +66,7 @@ export function buildTreeGraph(
   focusId: string,
   persons: readonly NewRecord<PersonRecord>[],
   families: readonly NewRecord<FamilyRecord>[],
-  generations: number = FAMILY_TREE_GENERATIONS,
+  generations: number = DEFAULT_GENERATIONS,
   facts: readonly FactRecord[] = [],
   directOnly = false,
 ): TreeGraph | null {

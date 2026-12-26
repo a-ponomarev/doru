@@ -91,6 +91,9 @@ export interface TabRenderContext {
   /** The person marked as "this is me"; the tree opens on them. */
   rootPersonId: string | null;
   onSetRootPerson: (personId: string | null) => void;
+  /** Generations the tree draws up and down; 0 draws them all. */
+  treeGenerations: number;
+  onTreeGenerationsChange: (generations: number) => void;
   /** Whether the tree draws only direct ancestors and descendants. */
   directOnly: boolean;
   onDirectOnlyChange: (directOnly: boolean) => void;

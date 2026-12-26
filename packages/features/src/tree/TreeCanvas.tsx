@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { buildTreeGraph, DIRECT_LINE_GENERATIONS, FAMILY_TREE_GENERATIONS, suggestFocusPerson } from '@doru/graph';
+import { buildTreeGraph, suggestFocusPerson } from '@doru/graph';
 import {
   DEFAULT_TREE_LAYOUT_OPTIONS,
   layoutFamilyTree,
@@ -165,6 +165,7 @@ function TreeCanvasInner({
   loadFailed = false,
   focusPersonId,
   onFocusPerson,
+  generations = 0,
   directOnly = false,
   onDirectOnlyChange,
 }: TreeCanvasProps) {
@@ -220,8 +221,8 @@ function TreeCanvasInner({
     if (!effectiveFocus) {
       return null;
     }
-    const generations = directOnly ? DIRECT_LINE_GENERATIONS : FAMILY_TREE_GENERATIONS;
-    const graph = buildTreeGraph(effectiveFocus, persons, families, generations, facts, directOnly);
+    const depth = generations === 0 ? Infinity : generations;
+    const graph = buildTreeGraph(effectiveFocus, persons, families, depth, facts, directOnly);
     if (!graph) {
       return null;
     }
@@ -230,7 +231,7 @@ function TreeCanvasInner({
       cardHeight: CARD_HEIGHT,
       rowGap: ROW_GAP,
     });
-  }, [effectiveFocus, persons, families, facts, directOnly]);
+  }, [effectiveFocus, persons, families, facts, generations, directOnly]);
 
   const activeCounts = layout !== null && countResult?.layout === layout ? countResult.counts : EMPTY_COUNTS;
 

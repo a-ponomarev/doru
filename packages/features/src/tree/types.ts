@@ -53,6 +53,8 @@ export interface TreeCanvasProps {
   focusPersonId: string | null;
   /** Reports a new focus (double-click on a card) to the owner. */
   onFocusPerson(personId: string): void;
+  /** Generations drawn up and down from the focus; 0 (the default) draws them all. */
+  generations?: number | undefined;
   /** Whether only direct ancestors and descendants of the focus are drawn. */
   directOnly?: boolean | undefined;
   /** Turns the direct-line view on or off; without it the switch is hidden. */

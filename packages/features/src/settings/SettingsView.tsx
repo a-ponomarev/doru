@@ -48,6 +48,9 @@ export interface SettingsViewProps {
   /** All available themes (bundled plus user themes). */
   themes: ThemeEntry[];
   onThemeChange: (id: string) => void;
+  /** Generations the tree draws up and down; 0 draws them all. */
+  treeGenerations: number;
+  onTreeGenerationsChange: (generations: number) => void;
   onOpenLogs: () => void;
   onOpenThemesFolder: () => void;
   /** Opens the third-party notices tab. */
@@ -62,6 +65,8 @@ export function SettingsView({
   theme,
   themes,
   onThemeChange,
+  treeGenerations,
+  onTreeGenerationsChange,
   onOpenLogs,
   onOpenThemesFolder,
   onOpenNotices,
@@ -89,6 +94,23 @@ export function SettingsView({
             <Button variant="link" onClick={onOpenThemesFolder}>
               {nls.t('settings.theme.openThemesFolder')}
             </Button>
+          </div>
+          <div className={styles['settingsSection']}>
+            <h3>{nls.t('settings.tree.title')}</h3>
+            <Field label={nls.t('settings.tree.generations')}>
+              <Input
+                type="number"
+                min={0}
+                step={1}
+                value={treeGenerations}
+                onChange={(event) => {
+                  const next = event.target.valueAsNumber;
+                  // An empty field reads as "no limit", the same as 0.
+                  onTreeGenerationsChange(Number.isFinite(next) ? Math.max(0, Math.trunc(next)) : 0);
+                }}
+              />
+            </Field>
+            <Hint>{nls.t('settings.tree.generationsHint')}</Hint>
           </div>
           <div className={styles['settingsSection']}>
             <h3>{nls.t('settings.diagnostics.title')}</h3>

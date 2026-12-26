@@ -1,7 +1,5 @@
 export {
   buildTreeGraph,
-  DIRECT_LINE_GENERATIONS,
-  FAMILY_TREE_GENERATIONS,
   type FamilyTreeHiddenRelative,
   type FamilyTreeLine,
   type FamilyTreeRole,

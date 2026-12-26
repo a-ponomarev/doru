@@ -20,6 +20,7 @@ export const treeTab: TabDescriptor = {
       loadFailed={context.tree.loadFailed}
       focusPersonId={context.treeFocusPersonId}
       onFocusPerson={context.onFocusPerson}
+      generations={context.treeGenerations}
       directOnly={context.directOnly}
       onDirectOnlyChange={context.onDirectOnlyChange}
       api={{
@@ -46,6 +47,8 @@ export const settingsTab: TabDescriptor = {
         theme={context.theme.theme}
         themes={context.theme.themes}
         onThemeChange={context.theme.selectTheme}
+        treeGenerations={context.treeGenerations}
+        onTreeGenerationsChange={context.onTreeGenerationsChange}
         onOpenLogs={() => void window.doru.openLogs()}
         onOpenThemesFolder={() => void window.doru.openThemesFolder()}
         onOpenNotices={context.tabs.openStatic.notices}

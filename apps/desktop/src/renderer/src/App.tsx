@@ -264,6 +264,8 @@ export function App() {
     focusPersonInTree,
     rootPersonId: people.rootPersonId,
     onSetRootPerson: people.setRootPerson,
+    treeGenerations: people.generations,
+    onTreeGenerationsChange: people.setGenerations,
     directOnly: people.directOnly,
     onDirectOnlyChange: people.setDirectOnly,
     theme,
