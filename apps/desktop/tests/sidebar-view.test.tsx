@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
-import type { PersonRecord } from '@doru/domain';
+import type { FamilyRecord, PersonRecord } from '@doru/domain';
 import { nls } from '@doru/workbench';
 import { SidebarView } from '../src/renderer/src/components/SidebarView';
+import type { PeopleSort } from '../src/renderer/src/hooks/usePeoplePreferences';
 import { renderUi } from '../../../test/ui/harness';
 
 function person(id: string, surname: string, givenName: string): PersonRecord {
@@ -16,7 +17,18 @@ function person(id: string, surname: string, givenName: string): PersonRecord {
   };
 }
 
-function renderPeople(persons: PersonRecord[]) {
+function family(id: string, partners: string[], children: string[]): FamilyRecord {
+  return { id, partners, children, createdAt: 0, updatedAt: 0 };
+}
+
+function renderPeople(
+  persons: PersonRecord[],
+  {
+    families = [],
+    rootPersonId = null,
+    sort = 'closeness',
+  }: { families?: FamilyRecord[]; rootPersonId?: string | null; sort?: PeopleSort } = {},
+) {
   renderUi(
     <SidebarView
       activeView="people"
@@ -24,7 +36,7 @@ function renderPeople(persons: PersonRecord[]) {
       searchFocusNonce={0}
       activeTabId={null}
       persons={persons}
-      families={[]}
+      families={families}
       facts={[]}
       sources={[]}
       media={[]}
@@ -33,6 +45,9 @@ function renderPeople(persons: PersonRecord[]) {
       repositories={[]}
       tasks={[]}
       targetPhotos={new Map()}
+      rootPersonId={rootPersonId}
+      peopleSort={sort}
+      onPeopleSortChange={vi.fn()}
       onOpenPerson={vi.fn()}
       onOpenMedia={vi.fn()}
       onOpenFamily={vi.fn()}
@@ -49,7 +64,7 @@ function renderPeople(persons: PersonRecord[]) {
       onNewTask={vi.fn()}
     />,
   );
-  return within(screen.getByRole('list')).getAllByRole('button');
+  return screen.getAllByRole('list').flatMap((list) => within(list).getAllByRole('button'));
 }
 
 describe('SidebarView people order', () => {
@@ -71,5 +86,34 @@ describe('SidebarView people order', () => {
     expect(rows[0]?.textContent).toContain('Person 0');
     expect(rows[499]?.textContent).toContain('Person 499');
     expect(screen.getByText(nls.t('tree.people.listLimit', 500, 501))).toBeInTheDocument();
+  });
+
+  const relatives = [
+    person('aunt', 'Abramova', 'Aunt'),
+    person('father', 'Ivanov', 'Father'),
+    person('grandma', 'Belova', 'Grandma'),
+    person('me', 'Yakovlev', 'Me'),
+    person('stranger', 'Aaronov', 'Stranger'),
+  ];
+  const families = [family('F1', ['grandma'], ['father', 'aunt']), family('F2', ['father'], ['me'])];
+
+  it('puts the root person first and unconnected people last', () => {
+    const rows = renderPeople(relatives, { families, rootPersonId: 'me' });
+    const names = ['Me', 'Father', 'Grandma', 'Aunt', 'Stranger'];
+    expect(rows).toHaveLength(names.length);
+    names.forEach((name, index) => expect(rows[index]?.textContent).toContain(name));
+    expect(screen.getByRole('heading', { name: nls.t('tree.people.unconnected') })).toBeInTheDocument();
+  });
+
+  it('groups people by generation', () => {
+    renderPeople(relatives, { families, rootPersonId: 'me', sort: 'generation' });
+    const parents = screen.getByRole('region', { name: nls.t('tree.people.generation.parents') });
+    expect(within(parents).getAllByRole('button')).toHaveLength(2);
+  });
+
+  it('falls back to surnames and explains how to set the root when nobody is marked', () => {
+    const rows = renderPeople(relatives, { families, rootPersonId: 'deleted' });
+    expect(rows[0]?.textContent).toContain('Stranger');
+    expect(screen.getByText(nls.t('tree.people.rootHint', nls.t('tree.person.thisIsMe')))).toBeInTheDocument();
   });
 });

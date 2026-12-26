@@ -10,5 +10,6 @@ export {
   type TreeGraph,
   type UnionOccurrence,
 } from './graph';
+export { rankByCloseness, type RankedPerson } from './closeness';
 export { suggestFocusPerson } from './focus';
 export { computePedigree, type PedigreeNode, type PedigreeSource } from './pedigree';

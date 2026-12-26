@@ -3,7 +3,7 @@ import { Avatar } from '../../atoms/display/Avatar';
 import { EntityRow } from '../../patterns/entity-row/EntityRow';
 import { SideBarList } from '../../patterns/side-bar-list/SideBarList';
 import { initials, lifeSpan } from '../format/format';
-import { comparePersonsByLabel, personLabel } from '../labels';
+import { personLabel } from '../labels';
 
 export interface PersonListProps {
   persons: NewRecord<PersonRecord>[];
@@ -14,12 +14,11 @@ export interface PersonListProps {
   photos?: ReadonlyMap<string, string> | undefined;
 }
 
-/** The People sidebar list. Rows are real buttons with the shared card shell. */
+/** The People sidebar list, in the order given. Rows are real buttons with the shared card shell. */
 export function PersonList({ persons, onOpen, selectedId, photos }: PersonListProps) {
-  const sortedPersons = [...persons].sort(comparePersonsByLabel);
   return (
     <SideBarList>
-      {sortedPersons.map((person) => {
+      {persons.map((person) => {
         const photo = photos?.get(person.id);
         return (
           <li key={person.id}>

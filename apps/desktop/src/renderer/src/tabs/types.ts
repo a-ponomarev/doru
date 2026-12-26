@@ -88,6 +88,9 @@ export interface TabRenderContext {
   onFocusPerson: (personId: string) => void;
   /** Sets the tree focus on a person and activates the tree tab without opening the person tab. */
   focusPersonInTree: (personId: string) => void;
+  /** The person marked as "this is me"; the tree opens on them. */
+  rootPersonId: string | null;
+  onSetRootPerson: (personId: string | null) => void;
   theme: ReturnType<typeof useTheme>;
   ai: ReturnType<typeof useAiSettings>;
   project: ReturnType<typeof useProject>;

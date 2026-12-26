@@ -1,6 +1,6 @@
 import { IconButton, SegmentedControl, SideBarEmpty, SideBarLayout } from '@doru/ui';
 import { isVisibleMedia } from '@doru/domain';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import type {
   CitationRecord,
@@ -12,14 +12,7 @@ import type {
   SourceRecord,
   TaskRecord,
 } from '@doru/domain';
-import {
-  MediaAddControl,
-  PersonList,
-  TasksView,
-  comparePersonsByLabel,
-  photosFor,
-  type TargetPhotos,
-} from '@doru/ui/domain';
+import { MediaAddControl, TasksView, photosFor, type TargetPhotos } from '@doru/ui/domain';
 import {
   RepositoryList,
   SidebarFamilies,
@@ -30,10 +23,9 @@ import {
   type SidebarMediaItem,
 } from '@doru/features';
 import { nls, type ActivityViewId } from '@doru/workbench';
+import { PeopleSidebar } from './PeopleSidebar';
+import type { PeopleSort } from '../hooks/usePeoplePreferences';
 import { ENTITY_TAB_PREFIX, type EntityTabKind } from '../tabs/types';
-
-/** Render cap for the People list on very large trees. */
-const PEOPLE_LIST_LIMIT = 500;
 
 export function SidebarView({
   activeView,
@@ -50,6 +42,9 @@ export function SidebarView({
   repositories,
   tasks,
   targetPhotos,
+  rootPersonId,
+  peopleSort,
+  onPeopleSortChange,
   onOpenPerson,
   onOpenMedia,
   onOpenFamily,
@@ -83,6 +78,10 @@ export function SidebarView({
   tasks: TaskRecord[];
   /** Primary media URLs grouped by target type. */
   targetPhotos: TargetPhotos;
+  /** The person marked as "this is me". */
+  rootPersonId: string | null;
+  peopleSort: PeopleSort;
+  onPeopleSortChange: (sort: PeopleSort) => void;
   onOpenPerson: (personId: string) => void;
   onOpenMedia: (mediaId: string) => void;
   onOpenFamily: (familyId: string) => void;
@@ -105,31 +104,21 @@ export function SidebarView({
     const prefix = ENTITY_TAB_PREFIX[kind];
     return activeTabId.startsWith(prefix) ? activeTabId.slice(prefix.length) : undefined;
   };
-  const sortedPersons = useMemo(() => [...persons].sort(comparePersonsByLabel), [persons]);
 
   switch (activeView) {
     case 'people':
       return (
-        <SideBarLayout
-          title={nls.t('workbench.activityBar.people')}
+        <PeopleSidebar
+          persons={persons}
+          families={families}
+          rootPersonId={rootPersonId}
+          sort={peopleSort}
+          onSortChange={onPeopleSortChange}
+          selectedId={selectedId('person')}
+          photos={photosFor(targetPhotos, 'person')}
+          onOpen={onOpenPerson}
           actions={<AddButton label={nls.t('features.tree.person.add')} onClick={onNewPerson} disabled={!canCreate} />}
-        >
-          {persons.length === 0 ? (
-            <SideBarEmpty>{nls.t('features.people.placeholder')}</SideBarEmpty>
-          ) : (
-            <>
-              <PersonList
-                persons={sortedPersons.slice(0, PEOPLE_LIST_LIMIT)}
-                onOpen={onOpenPerson}
-                selectedId={selectedId('person')}
-                photos={photosFor(targetPhotos, 'person')}
-              />
-              {persons.length > PEOPLE_LIST_LIMIT && (
-                <p className="side-bar-note">{nls.t('tree.people.listLimit', PEOPLE_LIST_LIMIT, persons.length)}</p>
-              )}
-            </>
-          )}
-        </SideBarLayout>
+        />
       );
     case 'families':
       return (

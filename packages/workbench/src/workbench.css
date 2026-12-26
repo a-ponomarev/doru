@@ -514,6 +514,15 @@ body.tab-reordering * {
   visibility: visible;
 }
 
+/* Heading of a group of rows, e.g. a generation in the People list. */
+.side-bar-group-title {
+  margin: var(--doru-space-5) 0 var(--doru-space-2);
+  padding: 0 var(--doru-space-3);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--doru-fg-muted);
+}
+
 /* Side bar note (e.g. truncated lists on large trees). */
 .side-bar-note {
   margin: var(--doru-space-4) 0;

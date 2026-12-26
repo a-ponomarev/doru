@@ -11,6 +11,7 @@ import type { ProjectBinding } from '@doru/project';
 import { SidebarView } from './components/SidebarView';
 import { useChat } from './hooks/useChat';
 import { useAiSettings } from './hooks/useAiSettings';
+import { usePeoplePreferences } from './hooks/usePeoplePreferences';
 import { useProject } from './hooks/useProject';
 import { useAppCommands } from './hooks/useAppCommands';
 import { useNavigationHistory } from './hooks/useNavigationHistory';
@@ -33,6 +34,7 @@ export function App() {
   const [bindVersion, setBindVersion] = useState(0);
 
   const tree = useTreeData(projectPath);
+  const people = usePeoplePreferences(projectPath);
 
   // The primary media link supplies the read-only avatar on the tree cards
   // and the thumbnails in sidebar lists. An explicit primary link wins; the
@@ -52,8 +54,11 @@ export function App() {
     tree.media,
   );
   const suggestedTreeFocus = useMemo(
-    () => suggestFocusPerson(tree.persons, tree.families) ?? null,
-    [tree.persons, tree.families],
+    () =>
+      tree.persons.find((person) => person.id === people.rootPersonId)?.id ??
+      suggestFocusPerson(tree.persons, tree.families) ??
+      null,
+    [tree.persons, tree.families, people.rootPersonId],
   );
   const effectiveTreeFocus = useMemo(
     () =>
@@ -257,6 +262,8 @@ export function App() {
     treeFocusPersonId: effectiveTreeFocus,
     onFocusPerson: setTreeFocusPersonId,
     focusPersonInTree,
+    rootPersonId: people.rootPersonId,
+    onSetRootPerson: people.setRootPerson,
     theme,
     ai,
     project,
@@ -354,6 +361,9 @@ export function App() {
             repositories={tree.repositories}
             tasks={tree.tasks}
             targetPhotos={targetPhotos}
+            rootPersonId={people.rootPersonId}
+            peopleSort={people.sort}
+            onPeopleSortChange={people.setSort}
             onOpenPerson={tabs.open.person}
             onOpenMedia={tabs.open.media}
             onOpenFamily={tabs.open.family}

@@ -92,6 +92,8 @@ export function PersonTab({
   photo,
   focusPersonId,
   onFocusPerson,
+  rootPersonId,
+  onSetRootPerson,
   api,
   mediaApi,
   onOpenMedia,
@@ -110,6 +112,9 @@ export function PersonTab({
   focusPersonId: string | null;
   /** Sets the tree focus on this person and activates the tree tab. */
   onFocusPerson: (personId: string) => void;
+  /** The person marked as "this is me". */
+  rootPersonId: string | null;
+  onSetRootPerson: (personId: string | null) => void;
   api: PersonEditorApi;
   mediaApi: MediaTargetApi;
   onOpenMedia: (mediaId: string) => void;
@@ -134,6 +139,8 @@ export function PersonTab({
       photo={photo}
       focusPersonId={focusPersonId}
       onFocusPerson={onFocusPerson}
+      rootPersonId={rootPersonId}
+      onSetRootPerson={onSetRootPerson}
       api={api}
       mediaApi={mediaApi}
       onOpenMedia={onOpenMedia}
@@ -154,6 +161,8 @@ function PersonTabBody({
   photo,
   focusPersonId,
   onFocusPerson,
+  rootPersonId,
+  onSetRootPerson,
   api,
   mediaApi,
   onOpenMedia,
@@ -170,6 +179,9 @@ function PersonTabBody({
   photo?: string | undefined;
   focusPersonId: string | null;
   onFocusPerson: (personId: string) => void;
+  /** The person marked as "this is me". */
+  rootPersonId: string | null;
+  onSetRootPerson: (personId: string | null) => void;
   api: PersonEditorApi;
   mediaApi: MediaTargetApi;
   onOpenMedia: (mediaId: string) => void;
@@ -336,6 +348,8 @@ function PersonTabBody({
       photo={photo}
       isFocus={personId === focusPersonId}
       onFocusPerson={isNew ? undefined : () => onFocusPerson(personId)}
+      isRoot={personId === rootPersonId}
+      onToggleRoot={isNew ? undefined : () => onSetRootPerson(personId === rootPersonId ? null : personId)}
       onChange={(next) => {
         setSaveError(false);
         setDraft(next);

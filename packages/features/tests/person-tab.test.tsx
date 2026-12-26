@@ -14,6 +14,7 @@ function renderTab(
     onClose?: () => void;
     onCreated?: (realId: string) => void;
     focusPersonId?: string | null;
+    rootPersonId?: string;
     onFocusPerson?: (personId: string) => void;
     updatePerson?: (before: NewRecord<PersonRecord>, after: NewRecord<PersonRecord>) => Promise<void>;
   } = {},
@@ -44,6 +45,7 @@ function renderTab(
     getAllMedia: async () => [],
   });
   const onFocusPerson = overrides.onFocusPerson ?? vi.fn();
+  const onSetRootPerson = vi.fn();
 
   const render = (persons: NewRecord<PersonRecord>[]) => (
     <PersonTab
@@ -54,6 +56,8 @@ function renderTab(
       photo={overrides.photo}
       focusPersonId={overrides.focusPersonId ?? null}
       onFocusPerson={onFocusPerson}
+      rootPersonId={overrides.rootPersonId ?? null}
+      onSetRootPerson={onSetRootPerson}
       api={api}
       mediaApi={mediaApi}
       onOpenMedia={vi.fn()}
@@ -70,6 +74,7 @@ function renderTab(
     updatePerson,
     container: result.container,
     onFocusPerson,
+    onSetRootPerson,
     rerender: (persons: NewRecord<PersonRecord>[]) => result.rerender(render(persons)),
   };
 }
@@ -84,6 +89,22 @@ function sectionNames(): string[] {
 }
 
 describe('PersonTab', () => {
+  it.each([
+    { rootPersonId: undefined, pressed: 'false', next: 'P1' },
+    { rootPersonId: 'P1', pressed: 'true', next: null },
+  ])('toggles "this is me" (pressed: $pressed)', async ({ rootPersonId, pressed, next }) => {
+    const person: NewRecord<PersonRecord> = { id: 'P1', names: [], sex: 'M', facts: [] };
+    const { onSetRootPerson } = renderTab({
+      entityId: 'P1',
+      persons: [person],
+      ...(rootPersonId === undefined ? {} : { rootPersonId }),
+    });
+    const button = await screen.findByRole('button', { name: nls.t('tree.person.thisIsMe') });
+    expect(button).toHaveAttribute('aria-pressed', pressed);
+    fireEvent.click(button);
+    expect(onSetRootPerson).toHaveBeenCalledWith(next);
+  });
+
   it('renders the saved person sections in canonical order', async () => {
     const person: NewRecord<PersonRecord> = {
       id: 'P1',

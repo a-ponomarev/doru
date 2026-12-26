@@ -1,5 +1,5 @@
 import { useEffect, useState, type FocusEventHandler, type ReactNode } from 'react';
-import { BookOpenText, Focus, Image as ImageIcon, StickyNote } from 'lucide-react';
+import { BookOpenText, Focus, House, Image as ImageIcon, StickyNote } from 'lucide-react';
 import { Avatar } from '@doru/ui';
 import { Badge, Button, EditorPage, EntityViewCard, Field, IconButton, SectionCard, Select } from '@doru/ui';
 import { PERSON_FAMILIES_VISIBLE } from '@doru/platform';
@@ -55,6 +55,10 @@ export interface PersonEditorProps {
   isFocus?: boolean | undefined;
   /** Sets the tree focus on this person; omitted for unsaved persons. */
   onFocusPerson?: (() => void) | undefined;
+  /** Whether this person is marked as "this is me". */
+  isRoot?: boolean | undefined;
+  /** Marks or unmarks this person as "this is me"; omitted for unsaved persons. */
+  onToggleRoot?: (() => void) | undefined;
   /** Inline notice rendered under the header (autosave failure). */
   notice?: ReactNode;
   /** Requests a save after a focused name-remove button disappears. */
@@ -85,6 +89,8 @@ export function PersonEditor({
   photo,
   isFocus = false,
   onFocusPerson,
+  isRoot = false,
+  onToggleRoot,
   notice,
   onNameRemoved,
   footer,
@@ -258,14 +264,28 @@ export function PersonEditor({
                 </Button>
               )}
             </>
-          ) : !isFocus && onFocusPerson !== undefined ? (
-            <IconButton
-              size="sm"
-              label={nls.t('tree.canvas.focusPerson')}
-              icon={<Focus size={14} aria-hidden="true" />}
-              onClick={onFocusPerson}
-            />
-          ) : undefined
+          ) : (
+            <>
+              {onToggleRoot !== undefined && (
+                <IconButton
+                  size="sm"
+                  variant={isRoot ? 'active' : 'ghost'}
+                  label={nls.t('tree.person.thisIsMe')}
+                  aria-pressed={isRoot}
+                  icon={<House size={14} aria-hidden="true" />}
+                  onClick={onToggleRoot}
+                />
+              )}
+              {!isFocus && onFocusPerson !== undefined && (
+                <IconButton
+                  size="sm"
+                  label={nls.t('tree.canvas.focusPerson')}
+                  icon={<Focus size={14} aria-hidden="true" />}
+                  onClick={onFocusPerson}
+                />
+              )}
+            </>
+          )
         }
       />
       {notice}
