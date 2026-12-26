@@ -1,12 +1,9 @@
 import { useId, type KeyboardEventHandler, type ReactNode } from 'react';
 import { BookOpenText, Image as ImageIcon, StickyNote } from 'lucide-react';
 import {
-  ARCHIVE_MATCH_MARKS,
-  archiveMatchOf,
   deathStatusOf,
   defaultName,
   namePayload,
-  type ArchiveMatch,
   type NewRecord,
   type PersonCounts,
   type PersonRecord,
@@ -17,18 +14,7 @@ import { Badge } from '../../atoms/display/Badge';
 import { nls } from '../../nls';
 import { initials, years } from '../format/format';
 import { personLabel } from '../labels';
-import { ARCHIVE_MATCH_LABELS } from './archiveMatchLabels';
 import styles from './PersonCardView.module.css';
-
-/** The card tint of each status; a dashed border marks people found in archives alone. */
-const MATCH_STYLES: Record<ArchiveMatch, readonly string[]> = {
-  reliable: ['matchReliable'],
-  probable: ['matchProbable'],
-  doubtful: ['matchDoubtful'],
-  onlyReliable: ['matchReliable', 'archiveOnly'],
-  onlyProbable: ['matchProbable', 'archiveOnly'],
-  onlyUnproven: ['matchDoubtful', 'archiveOnly'],
-};
 
 export interface PersonCardViewProps {
   person: NewRecord<PersonRecord>;
@@ -91,7 +77,6 @@ export function PersonCardView({
   const deceased = deathStatusOf(person) === 'dead';
   const dates = years(person);
   const { name, note } = splitNameNote(person);
-  const match = isDraft ? undefined : archiveMatchOf(defaultName(person.names)?.nameSuffix);
   const accessibleLabel = isDraft
     ? (label ?? nls.t('tree.canvas.addFirstPerson'))
     : deceased
@@ -117,7 +102,6 @@ export function PersonCardView({
         styles['card'],
         styles[person.sex === 'M' ? 'sexM' : person.sex === 'F' ? 'sexF' : 'sexU'],
         line === 'paternal' ? styles['linePaternal'] : line === 'maternal' ? styles['lineMaternal'] : false,
-        ...(match === undefined ? [] : MATCH_STYLES[match].map((style) => styles[style])),
         selected && styles['selected'],
         isFocus && styles['focus'],
         isDraft && styles['draft'],
@@ -151,9 +135,6 @@ export function PersonCardView({
         ) : null}
       </div>
       <div className={styles['badges']}>
-        {match === undefined ? null : (
-          <Badge title={nls.t(ARCHIVE_MATCH_LABELS[match])}>{ARCHIVE_MATCH_MARKS[match].replace('*', '')}</Badge>
-        )}
         {BADGES.map(({ icon: Icon, count, title }) =>
           counts[count] > 0 ? (
             <Badge key={count} icon={<Icon size={11} aria-hidden="true" />} title={nls.t(title)}>

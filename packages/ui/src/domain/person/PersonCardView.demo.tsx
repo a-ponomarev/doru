@@ -92,19 +92,6 @@ export const DeceasedWithoutDates: DemoCase = {
   args: { person: bareDeath, isFocus: false, selected: false },
 };
 
-const withMark = (nameSuffix: string): NewRecord<PersonRecord> => ({
-  ...person,
-  names: person.names.map((name) => ({ ...name, nameSuffix })),
-});
-
-export const ReliableArchiveMatch: DemoCase = {
-  args: { person: withMark('✓'), isFocus: false, selected: false },
-};
-
-export const FoundOnlyInArchives: DemoCase = {
-  args: { person: withMark('*~'), isFocus: false, selected: false },
-};
-
 export const LongName: DemoCase = {
   args: { person: longName, isFocus: false, selected: false },
 };
