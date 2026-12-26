@@ -15,6 +15,7 @@ conflict with AGENTS.md or CONTRIBUTING.md, this file wins.
 ## Build and install
 
 `~/Developer/build-doru-fork.sh` builds the working tree into
-`~/Applications/Doru Fork.app` (quit the app first). Node.js lives in
+`~/Applications/Doru Fork.app`, quitting the app first and reopening it
+afterwards. The owner wants the app restarted after every update. Node.js lives in
 `~/.local/node/bin`. Try changes on a copy of the tree, never on
 `~/Genealogy/family.doru`.
