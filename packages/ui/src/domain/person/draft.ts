@@ -8,7 +8,7 @@ import type {
   PersonRecord,
   Sex,
 } from '@doru/domain';
-import { defaultName, NAME_TYPES, namePayload, normalizeText } from '@doru/domain';
+import { defaultName, NAME_TYPES, nameWithoutStatus, normalizeText } from '@doru/domain';
 import { nameInitials } from '../format/format';
 
 const MONTH_CODES = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
@@ -113,7 +113,7 @@ export function nameDraftDisplay(name: NameDraft | undefined): string {
   if (!name) {
     return '';
   }
-  return namePayload(name);
+  return nameWithoutStatus(name);
 }
 
 /**

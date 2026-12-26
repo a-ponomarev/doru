@@ -88,4 +88,61 @@
 
   /* Masks: opaque black is the "keep" color, independent of the theme. */
   --doru-mask: #000;
+
+  /* Family tree: its own palette, so cards stay readable when zoomed out. The
+     card color is the line: paternal, maternal, or the person in focus. */
+  --doru-tree-canvas: #101214;
+  --doru-tree-line: #9aa4af;
+  --doru-card-fg: #fff;
+  --doru-card-fg-muted: #d5dde5;
+  --doru-card-neutral: #202328;
+  --doru-card-neutral-border: #8b95a1;
+  --doru-card-paternal: #0e263d;
+  --doru-card-paternal-border: #5fb0f5;
+  --doru-card-maternal: #351628;
+  --doru-card-maternal-border: #f08bb8;
+  --doru-card-focus: #093820;
+  --doru-card-focus-border: #5fe0a0;
+  --doru-card-status: #ffc53d;
+  --doru-card-on-status: #1c1300;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --doru-tree-canvas: #f1f2f4;
+    --doru-tree-line: #5b6570;
+    --doru-card-fg: #101418;
+    --doru-card-fg-muted: #3a444e;
+    --doru-card-neutral: #fff;
+    --doru-card-neutral-border: #6b747e;
+    --doru-card-paternal: #dcebfa;
+    --doru-card-paternal-border: #1f6fb8;
+    --doru-card-maternal: #fbe0ec;
+    --doru-card-maternal-border: #b83a76;
+    --doru-card-focus: #d5f2e1;
+    --doru-card-focus-border: #1c8250;
+    --doru-card-status: #ffc53d;
+    --doru-card-on-status: #1c1300;
+  }
+}
+
+/* macOS "Increase contrast": plain fills, text and borders at full strength. */
+@media (prefers-contrast: more) {
+  :root {
+    --doru-tree-canvas: #000;
+    --doru-tree-line: #fff;
+    --doru-card-fg-muted: #fff;
+    --doru-card-neutral: #000;
+    --doru-card-neutral-border: #fff;
+  }
+}
+
+@media (prefers-contrast: more) and (prefers-color-scheme: light) {
+  :root {
+    --doru-tree-canvas: #fff;
+    --doru-tree-line: #000;
+    --doru-card-fg-muted: #000;
+    --doru-card-neutral: #fff;
+    --doru-card-neutral-border: #000;
+  }
 }

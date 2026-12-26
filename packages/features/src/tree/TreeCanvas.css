@@ -14,7 +14,6 @@
   --tree-fg-muted: color-mix(in srgb, var(--tree-ink) 50%, var(--doru-fg-muted));
   --tree-border: color-mix(in srgb, var(--tree-ink) 32%, transparent);
   --tree-border-strong: color-mix(in srgb, var(--tree-ink) 55%, transparent);
-  --tree-raised: color-mix(in srgb, var(--tree-ink) 5%, var(--doru-bg-raised));
 }
 
 @media (prefers-color-scheme: dark) {
@@ -29,11 +28,11 @@
   --doru-fg-muted: var(--tree-fg-muted);
   --doru-border: var(--tree-border);
   --doru-border-strong: var(--tree-border-strong);
-  --doru-bg-raised: var(--tree-raised);
+  --doru-bg-raised: var(--doru-card-neutral);
 
   flex: 1;
   min-height: 0;
-  background: var(--doru-bg-canvas);
+  background: var(--doru-tree-canvas);
 }
 
 /* ── Overlay panels ───────────────────────────────────────────────── */

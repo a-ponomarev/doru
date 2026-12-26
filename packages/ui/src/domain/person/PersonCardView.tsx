@@ -1,13 +1,6 @@
 import { useId, type KeyboardEventHandler, type ReactNode } from 'react';
 import { BookOpenText, Image as ImageIcon, StickyNote } from 'lucide-react';
-import {
-  deathStatusOf,
-  defaultName,
-  namePayload,
-  type NewRecord,
-  type PersonCounts,
-  type PersonRecord,
-} from '@doru/domain';
+import { deathStatusOf, personStatus, type NewRecord, type PersonCounts, type PersonRecord } from '@doru/domain';
 import { cx } from '../../lib/cx';
 import { Avatar } from '../../atoms/display/Avatar';
 import { Badge } from '../../atoms/display/Badge';
@@ -43,20 +36,6 @@ const BADGES = [
   { icon: ImageIcon, count: 'media', title: 'features.tree.media.title' },
 ] as const;
 
-/**
- * Splits off a name suffix written in parentheses. It is a remark about the
- * record rather than part of the name, so the card gives it its own lines.
- */
-function splitNameNote(person: NewRecord<PersonRecord>): { name: string; note: string | undefined } {
-  const parts = defaultName(person.names);
-  const note = parts?.nameSuffix?.trim();
-  if (parts === undefined || note === undefined || !note.startsWith('(')) {
-    return { name: personLabel(person), note: undefined };
-  }
-  const name = namePayload({ ...parts, nameSuffix: undefined });
-  return name === '' ? { name: personLabel(person), note: undefined } : { name, note };
-}
-
 /** The visual person card used by the canvas and by the component gallery. */
 export function PersonCardView({
   person,
@@ -76,12 +55,12 @@ export function PersonCardView({
   const descriptionId = useId();
   const deceased = deathStatusOf(person) === 'dead';
   const dates = years(person);
-  const { name, note } = splitNameNote(person);
+  const status = isDraft ? undefined : personStatus(person);
   const accessibleLabel = isDraft
     ? (label ?? nls.t('tree.canvas.addFirstPerson'))
-    : deceased
-      ? `${personLabel(person)}, ${nls.t('features.tree.deathStatus.dead')}`
-      : personLabel(person);
+    : [personLabel(person), deceased ? nls.t('features.tree.deathStatus.dead') : undefined, status]
+        .filter((part) => part !== undefined)
+        .join(', ');
 
   if (isEditing) {
     return (
@@ -113,26 +92,24 @@ export function PersonCardView({
       tabIndex={tabIndex}
       onKeyDown={onKeyDown}
     >
-      <Avatar
-        initials={initials(person)}
-        tone={person.sex === 'M' ? 'male' : person.sex === 'F' ? 'female' : 'neutral'}
-        size="md"
-        shape="circle"
-        {...(photo !== undefined ? { src: photo } : {})}
-      />
-      <div className={styles['body']}>
-        <span className={styles['name']}>{isDraft ? (label ?? nls.t('tree.canvas.addFirstPerson')) : name}</span>
-        {!isDraft && note !== undefined ? <span className={styles['note']}>{note}</span> : null}
-        {!isDraft && (dates !== '' || deceased) ? (
-          <span className={styles['vital']}>
-            {dates !== '' ? <span className={styles['years']}>{dates}</span> : null}
-            {deceased ? (
-              <span className={styles['deceasedMark']} aria-hidden="true">
-                †
-              </span>
-            ) : null}
+      {status !== undefined ? <div className={styles['status']}>{status}</div> : null}
+      <div className={styles['main']}>
+        {photo !== undefined ? <Avatar initials={initials(person)} src={photo} size="md" shape="circle" /> : null}
+        <div className={styles['body']}>
+          <span className={styles['name']}>
+            {isDraft ? (label ?? nls.t('tree.canvas.addFirstPerson')) : personLabel(person)}
           </span>
-        ) : null}
+          {!isDraft && (dates !== '' || deceased) ? (
+            <span className={styles['vital']}>
+              {dates !== '' ? <span className={styles['years']}>{dates}</span> : null}
+              {deceased ? (
+                <span className={styles['deceasedMark']} aria-hidden="true">
+                  †
+                </span>
+              ) : null}
+            </span>
+          ) : null}
+        </div>
       </div>
       <div className={styles['badges']}>
         {BADGES.map(({ icon: Icon, count, title }) =>

@@ -3,5 +3,6 @@ export { MediaSection } from './MediaSection';
 export { NamesSection } from './NamesSection';
 export { PersonCardView } from './PersonCardView';
 export { PersonCardEditor } from './PersonCardEditor';
+export { StatusField } from './StatusField';
 export { PersonList, type PersonListProps } from './PersonList';
 export type { MediaWithPath } from './types';

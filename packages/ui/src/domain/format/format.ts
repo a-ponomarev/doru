@@ -6,7 +6,7 @@ import {
   factYear,
   formatDateSummary,
   formatTimestampValue,
-  namePayload,
+  nameWithoutStatus,
 } from '@doru/domain';
 
 export { formatAddress } from '@doru/domain';
@@ -22,7 +22,7 @@ export function nameInitials(name: NameParts): string {
   const words =
     given !== '' && surname !== ''
       ? [given, surname]
-      : namePayload(name)
+      : nameWithoutStatus(name)
           .split(/\s+/)
           .filter((word) => word !== '');
   if (words.length === 0) {

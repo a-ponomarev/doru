@@ -1,5 +1,5 @@
 import type { NewRecord, PersonRecord } from '@doru/domain';
-import { defaultName, namePayload } from '@doru/domain';
+import { defaultName, nameWithoutStatus } from '@doru/domain';
 import type { MessageKey } from '@doru/platform';
 
 /**
@@ -88,7 +88,7 @@ export function parentRelationLabel(
   }
   if (person !== undefined) {
     const name = defaultName(person.names);
-    const payload = name === undefined ? '' : namePayload(name);
+    const payload = name === undefined ? '' : nameWithoutStatus(name);
     if (payload !== '') {
       return { key: 'features.tree.family.parentRelation', name: payload };
     }

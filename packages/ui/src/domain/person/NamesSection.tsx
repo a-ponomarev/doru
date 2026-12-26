@@ -22,7 +22,6 @@ type NameTextField =
   | 'patronymic'
   | 'surnamePrefix'
   | 'surname'
-  | 'nameSuffix'
   | 'nickname';
 
 type NameFieldLabel =
@@ -31,7 +30,6 @@ type NameFieldLabel =
   | 'features.tree.names.patronymic'
   | 'features.tree.field.surname'
   | 'features.tree.names.namePrefix'
-  | 'features.tree.names.nameSuffix'
   | 'features.tree.names.surnamePrefix'
   | 'features.tree.names.nickname';
 
@@ -43,7 +41,6 @@ const NAME_FIELDS = [
   { field: 'patronymic', label: 'features.tree.names.patronymic' },
   { field: 'surnamePrefix', label: 'features.tree.names.surnamePrefix' },
   { field: 'surname', label: 'features.tree.field.surname' },
-  { field: 'nameSuffix', label: 'features.tree.names.nameSuffix' },
   { field: 'nickname', label: 'features.tree.names.nickname' },
 ] as const satisfies ReadonlyArray<{ field: NameTextField; label: NameFieldLabel }>;
 
@@ -61,7 +58,8 @@ const NAME_TYPE_LABELS: Record<NameType, MessageKey> = {
 /**
  * The editable list of a person's names: each name block carries the
  * structured name fields (name prefix, given, middle, patronymic, surname
- * prefix, surname, name suffix, nickname). Every name is a top-level entry;
+ * prefix, surname, nickname). The suffix is edited as the person's status, in
+ * StatusField. Every name is a top-level entry;
  * there are no nested variants.
  *
  * The untyped default name is the editor's primary row: the person draft

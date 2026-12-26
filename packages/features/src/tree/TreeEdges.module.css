@@ -6,7 +6,7 @@
 
 .edge {
   fill: none;
-  stroke: var(--doru-border-strong);
+  stroke: var(--doru-tree-line);
   stroke-width: 2;
 }
 

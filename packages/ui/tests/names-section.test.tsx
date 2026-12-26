@@ -27,7 +27,7 @@ function StatefulNamesWithSummary({ initial }: { initial: NameDraft[] }) {
     <>
       <NamesSection names={names} onChange={setNames} />
       <output>
-        {[name?.givenName, name?.middleName, name?.patronymic, name?.surname, name?.namePrefix, name?.nameSuffix]
+        {[name?.givenName, name?.middleName, name?.patronymic, name?.surname, name?.namePrefix]
           .filter(Boolean)
           .join('|')}
       </output>
@@ -36,7 +36,7 @@ function StatefulNamesWithSummary({ initial }: { initial: NameDraft[] }) {
 }
 
 describe('NamesSection name fields', () => {
-  it('edits the prefix/given/middle/patronymic/surname-prefix/surname/suffix/nickname fields', () => {
+  it('edits the prefix/given/middle/patronymic/surname-prefix/surname/nickname fields', () => {
     renderUi(<StatefulNamesWithSummary initial={[emptyNameDraft()]} />);
 
     fireEvent.change(screen.getByLabelText(nls.t('features.tree.field.given')), { target: { value: 'Anna' } });
@@ -48,13 +48,12 @@ describe('NamesSection name fields', () => {
     });
     fireEvent.change(screen.getByLabelText(nls.t('features.tree.field.surname')), { target: { value: 'Petrova' } });
     fireEvent.change(screen.getByLabelText(nls.t('features.tree.names.namePrefix')), { target: { value: 'Dr.' } });
-    fireEvent.change(screen.getByLabelText(nls.t('features.tree.names.nameSuffix')), { target: { value: 'Jr.' } });
     fireEvent.change(screen.getByLabelText(nls.t('features.tree.names.surnamePrefix')), {
       target: { value: 'von' },
     });
     fireEvent.change(screen.getByLabelText(nls.t('features.tree.names.nickname')), { target: { value: 'Anya' } });
 
-    expect(screen.getByRole('status')).toHaveTextContent('Anna|Maria|Petrovich|Petrova|Dr.|Jr.');
+    expect(screen.getByRole('status')).toHaveTextContent('Anna|Maria|Petrovich|Petrova|Dr.');
   });
 
   it('does not repeat the assembled name above the fields', () => {
@@ -78,7 +77,6 @@ describe('NamesSection name fields', () => {
       'patronymic',
       'surnamePrefix',
       'surname',
-      'nameSuffix',
       'nickname',
     ]);
   });

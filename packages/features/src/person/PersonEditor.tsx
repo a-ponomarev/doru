@@ -25,7 +25,7 @@ import { entityMissingLabel, entityUnnamedLabel, lifeSpan } from '@doru/ui/domai
 import { NotesSection } from '@doru/ui/domain';
 import { CitationAttachments } from '../attachments/TargetAttachments';
 import { MediaSection } from '../media/MediaSection';
-import { NamesSection } from '@doru/ui/domain';
+import { NamesSection, StatusField } from '@doru/ui/domain';
 import { SourcesSection } from '@doru/ui/domain';
 import { TasksSection } from '@doru/ui/domain';
 import {
@@ -292,6 +292,7 @@ export function PersonEditor({
       {notice}
 
       <SectionCard title={nls.t('features.tree.details')}>
+        <StatusField draft={draft} onChange={(names) => set({ names, namesTouched: true })} />
         <NamesSection
           names={draft.names}
           autoFocusName={draft.isNew}

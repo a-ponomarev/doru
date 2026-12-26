@@ -398,6 +398,20 @@ export function sortNames<T extends NameOrderable>(names: readonly T[]): T[] {
 }
 
 /**
+ * The name as the app shows it. The suffix is left out: this fork uses it for
+ * the person's free-text status, which has its own place on the card.
+ */
+export function nameWithoutStatus(name: NameParts, order: NameOrder = 'given'): string {
+  return namePayload({ ...name, nameSuffix: undefined }, order);
+}
+
+/** The person's status: free text stored in the suffix of the shown name. */
+export function personStatus(person: Pick<PersonRecord, 'names'>): string | undefined {
+  const status = defaultName(person.names)?.nameSuffix?.trim();
+  return status === '' ? undefined : status;
+}
+
+/**
  * The name shown for the person: the canonically first name with a non-empty
  * display payload. When every name has an empty payload (for example only a
  * nickname or a vendor title is stored), the canonically first name is
@@ -437,7 +451,7 @@ export function personDisplayName(
   if (name === undefined) {
     return undefined;
   }
-  const payload = namePayload(name, order);
+  const payload = nameWithoutStatus(name, order);
   return payload !== '' ? payload : undefined;
 }
 
