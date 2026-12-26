@@ -21,9 +21,7 @@ const counts = { notes: 0, sources: 0, media: 0 };
 
 describe('PersonCardView description', () => {
   it('links the card to its visually hidden description', () => {
-    renderUi(
-      <PersonCardView person={person} line={null} isFocus={false} counts={counts} description="Has hidden parents" />,
-    );
+    renderUi(<PersonCardView person={person} isFocus={false} counts={counts} description="Has hidden parents" />);
 
     const group = screen.getByRole('group', { name: 'Ivan Ivanov' });
     const describedBy = group.getAttribute('aria-describedby');
@@ -32,7 +30,7 @@ describe('PersonCardView description', () => {
   });
 
   it('does not add a description attribute or hidden text without a description', () => {
-    renderUi(<PersonCardView person={person} line={null} isFocus={false} counts={counts} />);
+    renderUi(<PersonCardView person={person} isFocus={false} counts={counts} />);
 
     const group = screen.getByRole('group', { name: 'Ivan Ivanov' });
     expect(group).not.toHaveAttribute('aria-describedby');

@@ -90,18 +90,17 @@
   --doru-mask: #000;
 
   /* Family tree: its own palette, so cards stay readable when zoomed out. The
-     card color is the line: paternal, maternal, or the person in focus. */
+     card color is the person's sex; the person in focus gets a green border. */
   --doru-tree-canvas: #101214;
   --doru-tree-line: #9aa4af;
   --doru-card-fg: #fff;
   --doru-card-fg-muted: #d5dde5;
   --doru-card-neutral: #202328;
   --doru-card-neutral-border: #8b95a1;
-  --doru-card-paternal: #0e263d;
-  --doru-card-paternal-border: #5fb0f5;
-  --doru-card-maternal: #351628;
-  --doru-card-maternal-border: #f08bb8;
-  --doru-card-focus: #093820;
+  --doru-card-male: #0e263d;
+  --doru-card-male-border: #5fb0f5;
+  --doru-card-female: #351628;
+  --doru-card-female-border: #f08bb8;
   --doru-card-focus-border: #5fe0a0;
   --doru-card-status: #ffc53d;
   --doru-card-on-status: #1c1300;
@@ -115,11 +114,10 @@
     --doru-card-fg-muted: #3a444e;
     --doru-card-neutral: #fff;
     --doru-card-neutral-border: #6b747e;
-    --doru-card-paternal: #dcebfa;
-    --doru-card-paternal-border: #1f6fb8;
-    --doru-card-maternal: #fbe0ec;
-    --doru-card-maternal-border: #b83a76;
-    --doru-card-focus: #d5f2e1;
+    --doru-card-male: #dcebfa;
+    --doru-card-male-border: #1f6fb8;
+    --doru-card-female: #fbe0ec;
+    --doru-card-female-border: #b83a76;
     --doru-card-focus-border: #1c8250;
     --doru-card-status: #ffc53d;
     --doru-card-on-status: #1c1300;

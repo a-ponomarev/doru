@@ -98,7 +98,6 @@ export const PersonCard = memo(function PersonCard({
     >
       <PersonCardView
         person={person}
-        line={card.side}
         isFocus={isFocus}
         counts={counts}
         description={describeHiddenRelatives(card.hiddenRelatives)}

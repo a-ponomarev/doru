@@ -1203,7 +1203,6 @@ function DraftPersonCard({
     >
       <PersonCardView
         person={{ id: draft.id, names: [], sex: 'U', facts: [] }}
-        line={null}
         isFocus={false}
         counts={EMPTY_PERSON_COUNTS}
         isDraft

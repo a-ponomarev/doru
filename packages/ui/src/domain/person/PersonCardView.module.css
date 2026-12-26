@@ -111,20 +111,19 @@
   border: 0;
 }
 
-.linePaternal {
-  background: var(--doru-card-paternal);
-  border-color: var(--doru-card-paternal-border);
+.sexM {
+  background: var(--doru-card-male);
+  border-color: var(--doru-card-male-border);
 }
 
-.lineMaternal {
-  background: var(--doru-card-maternal);
-  border-color: var(--doru-card-maternal-border);
+.sexF {
+  background: var(--doru-card-female);
+  border-color: var(--doru-card-female-border);
 }
 
 .focus {
-  background: var(--doru-card-focus);
   border-color: var(--doru-card-focus-border);
-  border-width: 2px;
+  border-width: 4px;
 }
 
 .selected {

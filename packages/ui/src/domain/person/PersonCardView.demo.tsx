@@ -72,7 +72,6 @@ const meta = {
   component: PersonCardView,
   args: {
     person,
-    line: 'paternal',
     isFocus: true,
     counts: { notes: 2, sources: 1, media: 3 },
     selected: true,

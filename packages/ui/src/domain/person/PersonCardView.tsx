@@ -11,7 +11,6 @@ import styles from './PersonCardView.module.css';
 
 export interface PersonCardViewProps {
   person: NewRecord<PersonRecord>;
-  line: 'paternal' | 'maternal' | null;
   isFocus: boolean;
   counts: PersonCounts;
   /** The primary media URL, when the person has a main photo. */
@@ -39,7 +38,6 @@ const BADGES = [
 /** The visual person card used by the canvas and by the component gallery. */
 export function PersonCardView({
   person,
-  line,
   isFocus,
   counts,
   photo,
@@ -79,8 +77,7 @@ export function PersonCardView({
     <div
       className={cx(
         styles['card'],
-        styles[person.sex === 'M' ? 'sexM' : person.sex === 'F' ? 'sexF' : 'sexU'],
-        line === 'paternal' ? styles['linePaternal'] : line === 'maternal' ? styles['lineMaternal'] : false,
+        person.sex === 'M' ? styles['sexM'] : person.sex === 'F' ? styles['sexF'] : false,
         selected && styles['selected'],
         isFocus && styles['focus'],
         isDraft && styles['draft'],
