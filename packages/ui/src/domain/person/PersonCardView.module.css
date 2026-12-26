@@ -19,6 +19,32 @@
   border-color: var(--doru-accent);
 }
 
+/* Archive match status: the tint is the grade, a dashed border means the person
+   is known from archives alone. The left edge keeps the pedigree line color. */
+.matchReliable {
+  --match-tone: var(--doru-success);
+}
+
+.matchProbable {
+  --match-tone: var(--doru-warning);
+}
+
+.matchDoubtful {
+  --match-tone: var(--doru-danger);
+}
+
+.matchReliable,
+.matchProbable,
+.matchDoubtful {
+  background: color-mix(in srgb, var(--match-tone) 18%, var(--doru-bg-raised));
+}
+
+.archiveOnly {
+  border-style: dashed dashed dashed solid;
+  border-width: 2px 2px 2px 3px;
+  border-color: color-mix(in srgb, var(--match-tone) 75%, var(--doru-fg));
+}
+
 .editing {
   height: 100%;
   padding: var(--doru-space-3) var(--doru-space-4);

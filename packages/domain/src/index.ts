@@ -1,4 +1,5 @@
 export * from './types';
+export * from './archiveMatch';
 export * from './collation';
 export * from './personOrder';
 export * from './factTypes';

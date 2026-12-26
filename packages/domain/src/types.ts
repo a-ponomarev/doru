@@ -4,6 +4,7 @@
  * no database or UI code lives here.
  */
 
+import { archiveMatchOf } from './archiveMatch';
 import type { FactType } from './factTypes';
 
 export * from './targetPolicy';
@@ -294,13 +295,15 @@ export type NameOrder = 'given' | 'surname';
  * The display payload rebuilt from the fields: NPFX + GIVN + middle GIVN +
  * patronymic + SPFX + SURN + NSFX. NICK is not part of the spoken name and
  * stays out of the payload. The GEDCOM NAME payload keeps the standard order
- * and writes the patronymic as a separate `_PATN` child. `surname` order moves
+ * and writes the patronymic as a separate `_PATN` child. A suffix that holds an
+ * archive match mark is a status, not a name part, and is left out. `surname` order moves
  * the surname to the front for lists sorted by it.
  */
 export function namePayload(name: NameParts, order: NameOrder = 'given'): string {
   const given = [name.namePrefix, name.givenName, name.middleName, name.patronymic];
   const surname = [name.surnamePrefix, name.surname];
-  return [...(order === 'surname' ? [...surname, ...given] : [...given, ...surname]), name.nameSuffix]
+  const suffix = archiveMatchOf(name.nameSuffix) === undefined ? name.nameSuffix : undefined;
+  return [...(order === 'surname' ? [...surname, ...given] : [...given, ...surname]), suffix]
     .map((value) => (value ?? '').trim())
     .filter((value) => value !== '')
     .join(' ');

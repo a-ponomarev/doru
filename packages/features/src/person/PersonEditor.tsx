@@ -25,7 +25,7 @@ import { entityMissingLabel, entityUnnamedLabel, lifeSpan } from '@doru/ui/domai
 import { NotesSection } from '@doru/ui/domain';
 import { CitationAttachments } from '../attachments/TargetAttachments';
 import { MediaSection } from '../media/MediaSection';
-import { NamesSection } from '@doru/ui/domain';
+import { ArchiveMatchField, NamesSection } from '@doru/ui/domain';
 import { SourcesSection } from '@doru/ui/domain';
 import { TasksSection } from '@doru/ui/domain';
 import {
@@ -306,6 +306,7 @@ export function PersonEditor({
             <option value="X">{nls.t('features.tree.sex.X')}</option>
           </Select>
         </Field>
+        <ArchiveMatchField draft={draft} onChange={(names) => set({ names, namesTouched: true })} />
       </SectionCard>
 
       {!draft.isNew && (
