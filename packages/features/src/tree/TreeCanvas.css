@@ -4,9 +4,33 @@
   height: 100%;
   display: flex;
   flex-direction: column;
+
+  /* The tree is read zoomed out, so it needs more contrast than the rest of
+     the app. Theme colors are pushed towards black or white here and take over
+     the theme tokens inside the canvas below; a token cannot refer to itself. */
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list */
+  --tree-ink: rgb(0 0 0);
+  --tree-fg: color-mix(in srgb, var(--tree-ink) 75%, var(--doru-fg));
+  --tree-fg-muted: color-mix(in srgb, var(--tree-ink) 50%, var(--doru-fg-muted));
+  --tree-border: color-mix(in srgb, var(--tree-ink) 32%, transparent);
+  --tree-border-strong: color-mix(in srgb, var(--tree-ink) 55%, transparent);
+  --tree-raised: color-mix(in srgb, var(--tree-ink) 5%, var(--doru-bg-raised));
+}
+
+@media (prefers-color-scheme: dark) {
+  .tree-view {
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list */
+    --tree-ink: rgb(255 255 255);
+  }
 }
 
 .tree-canvas {
+  --doru-fg: var(--tree-fg);
+  --doru-fg-muted: var(--tree-fg-muted);
+  --doru-border: var(--tree-border);
+  --doru-border-strong: var(--tree-border-strong);
+  --doru-bg-raised: var(--tree-raised);
+
   flex: 1;
   min-height: 0;
   background: var(--doru-bg-canvas);
@@ -61,7 +85,7 @@
 }
 
 .generation-band.odd {
-  background: color-mix(in srgb, var(--doru-bg-raised) 55%, transparent);
+  background: color-mix(in srgb, var(--doru-bg-raised) 35%, transparent);
 }
 
 /* ── Card quick-action toolbar ────────────────────────────────────── */

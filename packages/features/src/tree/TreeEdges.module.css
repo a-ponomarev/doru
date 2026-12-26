@@ -7,7 +7,7 @@
 .edge {
   fill: none;
   stroke: var(--doru-border-strong);
-  stroke-width: 1.5;
+  stroke-width: 2;
 }
 
 .hit {
