@@ -1076,7 +1076,7 @@ test('reveals a linked card that lands offscreen without changing zoom', async (
   const petrBox = await cardBox(page, 'Petr Ivanov');
   const shift = petrBox.x + petrBox.width / 2 - (canvas.x + 140);
   await page.mouse.move(canvas.x + canvas.width / 2, canvas.y + canvas.height - 40);
-  await page.mouse.wheel(shift / 0.5, 0);
+  await page.mouse.wheel(shift, 0);
   await expect
     .poll(async () => {
       const box = await cardBox(page, 'Petr Ivanov');
@@ -1331,11 +1331,12 @@ test('trackpad panning continues when the pointer is over a card toolbar', async
   const toolbarBox = await addRelativeButton.boundingBox();
   const before = (await ivan.boundingBox())?.y ?? 0;
 
+  // The world follows the wheel one to one, like a native scroll area.
   // Keep the pointer on the screen-space toolbar while scrolling. The overlay
   // must not swallow the wheel event; the card should still move with the canvas.
   await page.mouse.move(toolbarBox!.x + toolbarBox!.width / 2, toolbarBox!.y + toolbarBox!.height / 2);
   await page.mouse.wheel(0, 160);
-  await expect.poll(async () => Math.abs(((await ivan.boundingBox())?.y ?? before) - before)).toBeGreaterThan(1);
+  await expect.poll(async () => before - ((await ivan.boundingBox())?.y ?? before)).toBeCloseTo(160, 0);
 
   await app.close();
 });

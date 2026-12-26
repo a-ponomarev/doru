@@ -4,7 +4,7 @@ import { ViewportStore } from './viewportStore';
 
 const DEFAULT_MIN_ZOOM = 0.1;
 const DEFAULT_MAX_ZOOM = 2;
-const DEFAULT_PAN_ON_SCROLL_SPEED = 0.5;
+const DEFAULT_PAN_ON_SCROLL_SPEED = 1;
 
 export interface CanvasProviderProps {
   minZoom?: number | undefined;
@@ -14,7 +14,7 @@ export interface CanvasProviderProps {
   zoomOnPinch?: boolean | undefined;
   /** Dragging the empty pane pans the world. */
   panOnDrag?: boolean | undefined;
-  /** Multiplier for wheel panning; d3-zoom default feel is 0.5. */
+  /** Multiplier for wheel panning; 1 moves the world as far as a native scroll would. */
   panOnScrollSpeed?: number | undefined;
   children: ReactNode;
 }

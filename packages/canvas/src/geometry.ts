@@ -6,6 +6,8 @@ const DEFAULT_MAX_ZOOM = 2;
 const MIN_CANVAS_SIZE = 1;
 const DEFAULT_REVEAL_MARGIN = 16;
 const MAC_PINCH_FACTOR = 10;
+/** Caps one wheel event at about 19% of zoom, so a mouse notch never jumps. */
+const MAX_WHEEL_ZOOM_DELTA = 0.25;
 const WHEEL_LINE_SCALE = 0.05;
 const WHEEL_PAGE_SCALE = 1;
 const WHEEL_PIXEL_SCALE = 0.002;
@@ -112,13 +114,14 @@ interface WheelLike {
 /**
  * Normalizes a wheel delta the way `d3-zoom` expects it. Trackpad pinch on
  * macOS arrives as ctrl+wheel with small deltas and is amplified to feel like
- * the native pinch gesture.
+ * the native pinch gesture. Ctrl plus a real mouse wheel is indistinguishable
+ * from a pinch but carries far larger deltas, so the result is capped.
  */
 export function wheelDelta(event: WheelLike): number {
   const factor = event.ctrlKey && isMacOs() ? MAC_PINCH_FACTOR : 1;
-  return (
+  const delta =
     -event.deltaY *
     (event.deltaMode === 1 ? WHEEL_LINE_SCALE : event.deltaMode ? WHEEL_PAGE_SCALE : WHEEL_PIXEL_SCALE) *
-    factor
-  );
+    factor;
+  return clamp(delta, -MAX_WHEEL_ZOOM_DELTA, MAX_WHEEL_ZOOM_DELTA);
 }
