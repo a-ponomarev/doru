@@ -15,10 +15,10 @@ describe('rankByCloseness', () => {
     family(['stranger'], ['strangerChild']),
   ];
 
-  it('orders blood relatives by steps and keeps in-laws next to their relative', () => {
-    expect(rank('me', families).map((entry) => entry.personId)).toEqual([
+  it('orders blood relatives by steps and puts relatives by marriage after all of them', () => {
+    const ranked = rank('me', families);
+    expect(ranked.map((entry) => entry.personId)).toEqual([
       'me',
-      'wife',
       'son',
       'father',
       'mother',
@@ -26,9 +26,15 @@ describe('rankByCloseness', () => {
       'grandma',
       'grandpa',
       'aunt',
+      'cousin',
+      'wife',
       'uncle',
       'uncleFather',
-      'cousin',
+    ]);
+    expect(ranked.filter((entry) => entry.byMarriage).map((entry) => entry.personId)).toEqual([
+      'wife',
+      'uncle',
+      'uncleFather',
     ]);
   });
 
@@ -43,8 +49,8 @@ describe('rankByCloseness', () => {
 
   it('connects siblings of a family without recorded parents', () => {
     expect(rank('me', [family([], ['me', 'sister'])])).toEqual([
-      { personId: 'me', generation: 0 },
-      { personId: 'sister', generation: 0 },
+      { personId: 'me', generation: 0, byMarriage: false },
+      { personId: 'sister', generation: 0, byMarriage: false },
     ]);
   });
 

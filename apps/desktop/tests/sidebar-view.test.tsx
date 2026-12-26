@@ -105,6 +105,16 @@ describe('SidebarView people order', () => {
     expect(screen.getByRole('heading', { name: nls.t('tree.people.unconnected') })).toBeInTheDocument();
   });
 
+  it('lists relatives by marriage in their own group after all blood relatives', () => {
+    const rows = renderPeople([...relatives, person('uncle', 'Abramov', 'Uncle')], {
+      families: [...families, family('F3', ['uncle', 'aunt'], [])],
+      rootPersonId: 'me',
+    });
+    expect(rows[3]?.textContent).toContain('Aunt');
+    const marriage = screen.getByRole('region', { name: nls.t('tree.people.byMarriage') });
+    expect(within(marriage).getByRole('button').textContent).toContain('Uncle');
+  });
+
   it('groups people by generation', () => {
     renderPeople(relatives, { families, rootPersonId: 'me', sort: 'generation' });
     const parents = screen.getByRole('region', { name: nls.t('tree.people.generation.parents') });

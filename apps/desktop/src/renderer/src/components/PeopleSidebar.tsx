@@ -71,7 +71,13 @@ function buildSections(
 
   const sections: PeopleSection[] = [];
   if (sort === 'closeness') {
-    sections.push({ key: 'closeness', persons: toPersons(ranked.map((entry) => entry.personId)) });
+    const idsOf = (byMarriage: boolean): string[] =>
+      ranked.filter((entry) => entry.byMarriage === byMarriage).map((entry) => entry.personId);
+    sections.push({ key: 'blood', persons: toPersons(idsOf(false)) });
+    const inLaws = toPersons(idsOf(true));
+    if (inLaws.length > 0) {
+      sections.push({ key: 'marriage', title: nls.t('tree.people.byMarriage'), persons: inLaws });
+    }
   } else {
     const byGeneration = new Map<number, string[]>();
     for (const { personId, generation } of ranked) {

@@ -7,6 +7,8 @@ export interface RankedPerson {
   personId: string;
   /** Generations above the root: 0 is the root's own, 1 the parents', -1 the children's. */
   generation: number;
+  /** Whether they connect to the root only through a marriage, with no common ancestor. */
+  byMarriage: boolean;
 }
 
 interface BloodRelation {
@@ -20,8 +22,8 @@ interface BloodRelation {
  * Orders everyone connected to the root by kinship. Blood relatives sort by
  * the number of parent/child steps through the closest common ancestor, the
  * nearer ancestor first (siblings before grandparents). Relatives by marriage
- * follow the blood relative they are connected through. People with no
- * connection at all are left out. `compareIds` breaks ties.
+ * come after all of them, in the order of the blood relatives they are
+ * connected through. People with no connection at all are left out. `compareIds` breaks ties.
  */
 export function rankByCloseness(
   rootId: string,
@@ -55,20 +57,22 @@ export function rankByCloseness(
 
   // Breadth-first from all blood relatives at once: everyone else joins the
   // group of the blood relative that reaches them in the fewest steps.
-  const groups = new Map<string, RankedPerson[]>();
+  const bloodRelatives: RankedPerson[] = [];
+  const marriageGroups: RankedPerson[][] = [];
   const queue: Array<RankedPerson & { group: RankedPerson[] }> = [];
   const seen = new Set(blood.keys());
   for (const [personId, { up, down }] of bloodOrder) {
-    const entry = { personId, generation: up - down };
-    const group = [entry];
-    groups.set(personId, group);
+    const entry = { personId, generation: up - down, byMarriage: false };
+    const group: RankedPerson[] = [];
+    bloodRelatives.push(entry);
+    marriageGroups.push(group);
     queue.push({ ...entry, group });
   }
   for (const { personId, generation, group } of queue) {
     const visit = (id: string, nextGeneration: number): void => {
       if (!seen.has(id)) {
         seen.add(id);
-        const entry = { personId: id, generation: nextGeneration };
+        const entry = { personId: id, generation: nextGeneration, byMarriage: true };
         group.push(entry);
         queue.push({ ...entry, group });
       }
@@ -82,7 +86,7 @@ export function rankByCloseness(
       family.children.forEach((id) => visit(id, generation));
     }
   }
-  return [...groups.values()].flat();
+  return [...bloodRelatives, ...marriageGroups.flat()];
 }
 
 function bloodRelations(
