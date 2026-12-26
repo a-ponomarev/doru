@@ -11,6 +11,8 @@ conflict with AGENTS.md or CONTRIBUTING.md, this file wins.
 - **Readable history.** One commit per finished change, with a message that
   says what changed for the user and why.
 - **Pushing** happens only when the owner asks for it.
+- **Running tests** happens only when the owner asks for it or allows it, unit
+  and end-to-end alike.
 
 ## Build and install
 
