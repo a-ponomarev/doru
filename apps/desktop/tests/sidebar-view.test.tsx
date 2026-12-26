@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { screen, within } from '@testing-library/react';
+import { cleanup, screen, within } from '@testing-library/react';
 import type { FamilyRecord, PersonRecord } from '@doru/domain';
 import { nls } from '@doru/workbench';
 import { SidebarView } from '../src/renderer/src/components/SidebarView';
@@ -115,5 +115,17 @@ describe('SidebarView people order', () => {
     const rows = renderPeople(relatives, { families, rootPersonId: 'deleted' });
     expect(rows[0]?.textContent).toContain('Stranger');
     expect(screen.getByText(nls.t('tree.people.rootHint', nls.t('tree.person.thisIsMe')))).toBeInTheDocument();
+  });
+
+  it('starts rows with the part of the name the list is sorted by', () => {
+    const persons = [person('P1', 'Abramov', 'Boris'), person('P2', 'Yakovlev', 'Anna'), person('P3', 'Belov', 'Anna')];
+    const surnameRows = renderPeople(persons, { sort: 'surname' }).map((row) => row.textContent);
+    expect(surnameRows[0]).toContain('Abramov Boris');
+    expect(surnameRows[1]).toContain('Belov Anna');
+    cleanup();
+    const givenRows = renderPeople(persons, { sort: 'givenName' }).map((row) => row.textContent);
+    expect(givenRows[0]).toContain('Anna Belov');
+    expect(givenRows[1]).toContain('Anna Yakovlev');
+    expect(givenRows[2]).toContain('Boris Abramov');
   });
 });

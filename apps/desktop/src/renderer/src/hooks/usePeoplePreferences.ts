@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 
-export const PEOPLE_SORTS = ['closeness', 'generation', 'surname'] as const;
+export const PEOPLE_SORTS = ['closeness', 'generation', 'givenName', 'surname'] as const;
 export type PeopleSort = (typeof PEOPLE_SORTS)[number];
 
 const SORT_KEY = 'doru.people.sort';

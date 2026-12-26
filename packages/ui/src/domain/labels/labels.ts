@@ -5,6 +5,7 @@ import type {
   FactRecord,
   FamilyRecord,
   MediaRecord,
+  NameOrder,
   NewMediaRecord,
   NewRecord,
   PersonRecord,
@@ -43,11 +44,11 @@ export type MediaLabelRecord = Pick<MediaRecord, 'title'> & Partial<NewMediaReco
 export type TaskLabelRecord = Pick<TaskRecord, 'text'> & Partial<NewRecord<TaskRecord>>;
 
 /** A person's localized display label: name, unnamed placeholder, or missing placeholder. */
-export function personLabel(person: PersonLabelRecord | undefined): string {
+export function personLabel(person: PersonLabelRecord | undefined, order: NameOrder = 'given'): string {
   if (person === undefined) {
     return entityMissingLabel('person');
   }
-  return personDisplayName(person) ?? entityUnnamedLabel('person');
+  return personDisplayName(person, order) ?? entityUnnamedLabel('person');
 }
 
 /**

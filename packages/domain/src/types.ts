@@ -287,22 +287,20 @@ export interface NameParts {
   nickname?: string | undefined;
 }
 
+/** Which part of the name comes first. */
+export type NameOrder = 'given' | 'surname';
+
 /**
  * The display payload rebuilt from the fields: NPFX + GIVN + middle GIVN +
  * patronymic + SPFX + SURN + NSFX. NICK is not part of the spoken name and
  * stays out of the payload. The GEDCOM NAME payload keeps the standard order
- * and writes the patronymic as a separate `_PATN` child.
+ * and writes the patronymic as a separate `_PATN` child. `surname` order moves
+ * the surname to the front for lists sorted by it.
  */
-export function namePayload(name: NameParts): string {
-  return [
-    name.namePrefix,
-    name.givenName,
-    name.middleName,
-    name.patronymic,
-    name.surnamePrefix,
-    name.surname,
-    name.nameSuffix,
-  ]
+export function namePayload(name: NameParts, order: NameOrder = 'given'): string {
+  const given = [name.namePrefix, name.givenName, name.middleName, name.patronymic];
+  const surname = [name.surnamePrefix, name.surname];
+  return [...(order === 'surname' ? [...surname, ...given] : [...given, ...surname]), name.nameSuffix]
     .map((value) => (value ?? '').trim())
     .filter((value) => value !== '')
     .join(' ');
@@ -428,7 +426,10 @@ export function defaultName<T extends NameOrderable>(names: readonly T[]): T | u
  * no usable name. The value is returned as stored; the UI layer substitutes
  * its localized placeholder. It never falls back to the record id.
  */
-export function personDisplayName(person: Pick<PersonRecord, 'names'> | undefined): string | undefined {
+export function personDisplayName(
+  person: Pick<PersonRecord, 'names'> | undefined,
+  order: NameOrder = 'given',
+): string | undefined {
   if (person === undefined) {
     return undefined;
   }
@@ -436,7 +437,7 @@ export function personDisplayName(person: Pick<PersonRecord, 'names'> | undefine
   if (name === undefined) {
     return undefined;
   }
-  const payload = namePayload(name);
+  const payload = namePayload(name, order);
   return payload !== '' ? payload : undefined;
 }
 

@@ -534,6 +534,7 @@
   "tree.people.rootHint": "Open your own card and press the house button (“{0}”) to sort people around you.",
   "tree.people.sort.closeness": "Closest to me first",
   "tree.people.sort.generation": "By generation",
+  "tree.people.sort.givenName": "By given name",
   "tree.people.sort.label": "Sort people",
   "tree.people.sort.surname": "By surname",
   "tree.people.unconnected": "Not connected to me",

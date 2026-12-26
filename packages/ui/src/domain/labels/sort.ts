@@ -47,6 +47,14 @@ export function comparePersonsByLabel(
   return comparePersonsByName(left, right, nls.t(ENTITY_PLACEHOLDERS.person.unnamed));
 }
 
+/** Persons sorted by given name, namesakes by surname, then id. */
+export function comparePersonsByGivenName(
+  left: Pick<PersonRecord, 'id' | 'names'>,
+  right: Pick<PersonRecord, 'id' | 'names'>,
+): number {
+  return comparePersonsByName(left, right, nls.t(ENTITY_PLACEHOLDERS.person.unnamed), 'given');
+}
+
 /** Families sorted by partner keys with localized placeholders, then id. */
 export function compareFamiliesByLabel(
   left: Pick<FamilyRecord, 'id' | 'partners' | 'children'> & Partial<NewRecord<FamilyRecord>>,

@@ -1,4 +1,4 @@
-import type { NewRecord, PersonRecord } from '@doru/domain';
+import type { NameOrder, NewRecord, PersonRecord } from '@doru/domain';
 import { Avatar } from '../../atoms/display/Avatar';
 import { EntityRow } from '../../patterns/entity-row/EntityRow';
 import { SideBarList } from '../../patterns/side-bar-list/SideBarList';
@@ -12,10 +12,12 @@ export interface PersonListProps {
   selectedId?: string | undefined;
   /** Person id → primary media URL, when the person has a portrait. */
   photos?: ReadonlyMap<string, string> | undefined;
+  /** Which part of the name rows start with. */
+  nameOrder?: NameOrder | undefined;
 }
 
 /** The People sidebar list, in the order given. Rows are real buttons with the shared card shell. */
-export function PersonList({ persons, onOpen, selectedId, photos }: PersonListProps) {
+export function PersonList({ persons, onOpen, selectedId, photos, nameOrder }: PersonListProps) {
   return (
     <SideBarList>
       {persons.map((person) => {
@@ -34,7 +36,7 @@ export function PersonList({ persons, onOpen, selectedId, photos }: PersonListPr
                   {...(photo !== undefined ? { src: photo } : {})}
                 />
               }
-              title={personLabel(person)}
+              title={personLabel(person, nameOrder)}
               subtitle={lifeSpan(person) !== '' ? lifeSpan(person) : null}
               onClick={() => onOpen(person.id)}
             />

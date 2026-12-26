@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from 'react';
 import { Select, SideBarEmpty, SideBarLayout } from '@doru/ui';
-import { PersonList, comparePersonsByLabel } from '@doru/ui/domain';
+import { PersonList, comparePersonsByGivenName, comparePersonsByLabel } from '@doru/ui/domain';
 import type { FamilyRecord, PersonRecord } from '@doru/domain';
 import { rankByCloseness } from '@doru/graph';
 import type { MessageKey } from '@doru/platform';
@@ -13,6 +13,7 @@ const PEOPLE_LIST_LIMIT = 500;
 const SORT_LABELS: Record<PeopleSort, MessageKey> = {
   closeness: 'tree.people.sort.closeness',
   generation: 'tree.people.sort.generation',
+  givenName: 'tree.people.sort.givenName',
   surname: 'tree.people.sort.surname',
 };
 
@@ -50,6 +51,9 @@ function buildSections(
   rootPersonId: string | null,
   sort: PeopleSort,
 ): PeopleSection[] {
+  if (sort === 'givenName') {
+    return [{ key: 'all', persons: [...persons].sort(comparePersonsByGivenName) }];
+  }
   const bySurname = [...persons].sort(comparePersonsByLabel);
   if (sort === 'surname' || rootPersonId === null) {
     return [{ key: 'all', persons: bySurname }];
@@ -152,7 +156,7 @@ export function PeopleSidebar({
                 </option>
               ))}
             </Select>
-            {root === null && sort !== 'surname' && (
+            {root === null && (sort === 'closeness' || sort === 'generation') && (
               <p className="side-bar-note">{nls.t('tree.people.rootHint', nls.t('tree.person.thisIsMe'))}</p>
             )}
           </>
@@ -166,7 +170,13 @@ export function PeopleSidebar({
           {sections.map((section) => (
             <section key={section.key} aria-label={section.title}>
               {section.title !== undefined && <h4 className="side-bar-group-title">{section.title}</h4>}
-              <PersonList persons={section.persons} onOpen={onOpen} selectedId={selectedId} photos={photos} />
+              <PersonList
+                persons={section.persons}
+                onOpen={onOpen}
+                selectedId={selectedId}
+                photos={photos}
+                nameOrder={sort === 'surname' ? 'surname' : 'given'}
+              />
             </section>
           ))}
           {persons.length > PEOPLE_LIST_LIMIT && (

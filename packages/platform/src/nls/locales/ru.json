@@ -534,6 +534,7 @@
   "tree.people.rootHint": "Откройте свою карточку и нажмите кнопку с домиком («{0}»), чтобы упорядочить людей относительно себя.",
   "tree.people.sort.closeness": "По близости ко мне",
   "tree.people.sort.generation": "По поколениям",
+  "tree.people.sort.givenName": "По имени",
   "tree.people.sort.label": "Сортировка людей",
   "tree.people.sort.surname": "По фамилии",
   "tree.people.unconnected": "Не связаны со мной",

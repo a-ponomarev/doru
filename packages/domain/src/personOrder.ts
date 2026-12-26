@@ -1,10 +1,29 @@
 import { compareIds, compareLabels } from './collation';
-import { defaultName, personDisplayName, type FamilyRecord, type NameParts, type PersonRecord } from './types';
+import {
+  defaultName,
+  personDisplayName,
+  type FamilyRecord,
+  type NameOrder,
+  type NameParts,
+  type PersonRecord,
+} from './types';
 
 /** The default-name fields in sidebar sort order: surname and given name first. */
 const PERSON_NAME_SORT_FIELDS = [
   'surname',
   'givenName',
+  'patronymic',
+  'middleName',
+  'surnamePrefix',
+  'namePrefix',
+  'nameSuffix',
+  'nickname',
+] as const satisfies ReadonlyArray<keyof NameParts>;
+
+/** Given name first; the surname separates namesakes. */
+const PERSON_GIVEN_NAME_SORT_FIELDS = [
+  'givenName',
+  'surname',
   'patronymic',
   'middleName',
   'surnamePrefix',
@@ -42,7 +61,11 @@ const EMPTY_PERSON_NAME_SORT_KEY: PersonNameSortKey = PERSON_NAME_SORT_FIELDS.ma
  * strings. A person without a usable name (or a missing record) sorts by the
  * localized placeholder alone, placed in the first field.
  */
-export function personNameSortKey(person: PersonNameRecord | undefined, placeholder: string): PersonNameSortKey {
+export function personNameSortKey(
+  person: PersonNameRecord | undefined,
+  placeholder: string,
+  order: NameOrder = 'surname',
+): PersonNameSortKey {
   if (person === undefined || personDisplayName(person) === undefined) {
     return [placeholder];
   }
@@ -50,7 +73,8 @@ export function personNameSortKey(person: PersonNameRecord | undefined, placehol
   if (name === undefined) {
     return [placeholder];
   }
-  return PERSON_NAME_SORT_FIELDS.map((field) => (name[field] ?? '').trim());
+  const fields = order === 'given' ? PERSON_GIVEN_NAME_SORT_FIELDS : PERSON_NAME_SORT_FIELDS;
+  return fields.map((field) => (name[field] ?? '').trim());
 }
 
 /**
@@ -69,13 +93,20 @@ export function comparePersonNameSortKeys(left: PersonNameSortKey, right: Person
 }
 
 /**
- * Alphabetical person order: default-name fields (surname, given, …), then
- * id. Unnamed persons sort by the localized placeholder.
+ * Alphabetical person order: default-name fields (surname, given, … or given,
+ * surname, …), then id. Unnamed persons sort by the localized placeholder.
  */
-export function comparePersonsByName(left: PersonNameRecord, right: PersonNameRecord, placeholder: string): number {
+export function comparePersonsByName(
+  left: PersonNameRecord,
+  right: PersonNameRecord,
+  placeholder: string,
+  order: NameOrder = 'surname',
+): number {
   return (
-    comparePersonNameSortKeys(personNameSortKey(left, placeholder), personNameSortKey(right, placeholder)) ||
-    compareIds(left.id, right.id)
+    comparePersonNameSortKeys(
+      personNameSortKey(left, placeholder, order),
+      personNameSortKey(right, placeholder, order),
+    ) || compareIds(left.id, right.id)
   );
 }
 
