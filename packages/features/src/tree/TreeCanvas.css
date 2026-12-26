@@ -23,6 +23,10 @@
   box-shadow: var(--doru-ring);
 }
 
+.tree-direct-only {
+  margin: var(--doru-space-5);
+}
+
 .tree-view-notices {
   display: flex;
   flex-direction: column;

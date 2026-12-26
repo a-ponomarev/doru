@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { buildTreeGraph, FAMILY_TREE_GENERATIONS, suggestFocusPerson } from '@doru/graph';
+import { buildTreeGraph, DIRECT_LINE_GENERATIONS, FAMILY_TREE_GENERATIONS, suggestFocusPerson } from '@doru/graph';
 import {
   DEFAULT_TREE_LAYOUT_OPTIONS,
   layoutFamilyTree,
@@ -16,7 +16,7 @@ import type {
   RelativeRelation,
 } from '@doru/domain';
 import { familyLabel, PersonCardEditor, PersonCardView } from '@doru/ui/domain';
-import { Minus, Plus, Scan } from 'lucide-react';
+import { Check, Minus, Plus, Scan } from 'lucide-react';
 import {
   Canvas,
   CanvasBackground,
@@ -165,6 +165,8 @@ function TreeCanvasInner({
   loadFailed = false,
   focusPersonId,
   onFocusPerson,
+  directOnly = false,
+  onDirectOnlyChange,
 }: TreeCanvasProps) {
   const { addPerson, addRelative, linkRelative, refreshTree, getPersonCounts, openEditor, openFamily } = api;
   const canvas = useCanvas();
@@ -218,7 +220,8 @@ function TreeCanvasInner({
     if (!effectiveFocus) {
       return null;
     }
-    const graph = buildTreeGraph(effectiveFocus, persons, families, FAMILY_TREE_GENERATIONS, facts);
+    const generations = directOnly ? DIRECT_LINE_GENERATIONS : FAMILY_TREE_GENERATIONS;
+    const graph = buildTreeGraph(effectiveFocus, persons, families, generations, facts, directOnly);
     if (!graph) {
       return null;
     }
@@ -227,7 +230,7 @@ function TreeCanvasInner({
       cardHeight: CARD_HEIGHT,
       rowGap: ROW_GAP,
     });
-  }, [effectiveFocus, persons, families, facts]);
+  }, [effectiveFocus, persons, families, facts, directOnly]);
 
   const activeCounts = layout !== null && countResult?.layout === layout ? countResult.counts : EMPTY_COUNTS;
 
@@ -614,6 +617,16 @@ function TreeCanvasInner({
     }
     void canvas.center(cardRect(focusCard.x, focusCard.y), { duration: CAMERA_TRANSITION_MS });
   }, [effectiveFocus, layout, canvas]);
+
+  // The two views differ a lot in size, so switching shows the whole new tree.
+  const fittedDirectOnly = useRef(directOnly);
+  useLayoutEffect(() => {
+    if (fittedDirectOnly.current === directOnly || fitBounds === undefined) {
+      return;
+    }
+    fittedDirectOnly.current = directOnly;
+    void canvas.fit(fitBounds, { duration: CAMERA_TRANSITION_MS, ...FIT_OPTIONS });
+  }, [directOnly, fitBounds, canvas]);
 
   const selectedCard = view?.cards.find((entry) => entry.card.key === effectiveSelectedKey);
   const selectedRect = selectedCard
@@ -1019,6 +1032,20 @@ function TreeCanvasInner({
         <CanvasPanel position="bottom-left">
           <ZoomControls fitBounds={fitBounds} />
         </CanvasPanel>
+        {onDirectOnlyChange !== undefined && layout !== null ? (
+          <CanvasPanel position="top-left">
+            <Button
+              className="tree-direct-only"
+              variant="secondary"
+              size="sm"
+              aria-pressed={directOnly}
+              icon={directOnly ? <Check size={14} aria-hidden="true" /> : undefined}
+              onClick={() => onDirectOnlyChange(!directOnly)}
+            >
+              {nls.t('tree.canvas.directOnly')}
+            </Button>
+          </CanvasPanel>
+        ) : null}
         {failedDraft?.error !== undefined || viewStale || loadFailed ? (
           <CanvasPanel position="bottom-right">
             <div className="tree-view-notices">

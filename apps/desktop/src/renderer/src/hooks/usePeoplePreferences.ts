@@ -4,6 +4,7 @@ export const PEOPLE_SORTS = ['closeness', 'generation', 'givenName', 'surname'] 
 export type PeopleSort = (typeof PEOPLE_SORTS)[number];
 
 const SORT_KEY = 'doru.people.sort';
+const DIRECT_ONLY_KEY = 'doru.tree.directOnly';
 const rootKey = (projectPath: string): string => `doru.rootPerson:${projectPath}`;
 
 function readSort(): PeopleSort {
@@ -12,12 +13,13 @@ function readSort(): PeopleSort {
 }
 
 /**
- * Who the tree belongs to ("this is me") and how the People list is ordered.
- * Both live in localStorage: the upstream app rejects unknown settings.json
+ * Who the tree belongs to ("this is me"), how the People list is ordered and
+ * whether the tree shows only the direct line. They live in localStorage: the upstream app rejects unknown settings.json
  * keys and resets the whole file, and the tree file stays compatible with it.
  */
 export function usePeoplePreferences(projectPath: string | null | undefined) {
   const [sort, setSortState] = useState(readSort);
+  const [directOnly, setDirectOnlyState] = useState(() => localStorage.getItem(DIRECT_ONLY_KEY) === 'true');
   // Only re-renders after a write; the stored value is the source of truth.
   const [, setRevision] = useState(0);
   const rootPersonId = projectPath ? localStorage.getItem(rootKey(projectPath)) : null;
@@ -25,6 +27,11 @@ export function usePeoplePreferences(projectPath: string | null | undefined) {
   const setSort = useCallback((next: PeopleSort) => {
     localStorage.setItem(SORT_KEY, next);
     setSortState(next);
+  }, []);
+
+  const setDirectOnly = useCallback((next: boolean) => {
+    localStorage.setItem(DIRECT_ONLY_KEY, String(next));
+    setDirectOnlyState(next);
   }, []);
 
   const setRootPerson = useCallback(
@@ -42,5 +49,5 @@ export function usePeoplePreferences(projectPath: string | null | undefined) {
     [projectPath],
   );
 
-  return { sort, setSort, rootPersonId, setRootPerson };
+  return { sort, setSort, directOnly, setDirectOnly, rootPersonId, setRootPerson };
 }

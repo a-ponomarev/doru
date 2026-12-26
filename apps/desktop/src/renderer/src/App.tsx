@@ -264,6 +264,8 @@ export function App() {
     focusPersonInTree,
     rootPersonId: people.rootPersonId,
     onSetRootPerson: people.setRootPerson,
+    directOnly: people.directOnly,
+    onDirectOnlyChange: people.setDirectOnly,
     theme,
     ai,
     project,

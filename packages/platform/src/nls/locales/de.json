@@ -484,6 +484,7 @@
   "tree.canvas.addSpouse": "Ehepartner hinzufügen",
   "tree.canvas.addToFamily": "Zur Familie hinzufügen",
   "tree.canvas.cancel": "Abbrechen",
+  "tree.canvas.directOnly": "Direct relatives only",
   "tree.canvas.edit": "Bearbeiten",
   "tree.canvas.editFamily": "Familie bearbeiten",
   "tree.canvas.fit": "An Bildschirm anpassen",

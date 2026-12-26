@@ -871,3 +871,56 @@ describe('buildTreeGraph', () => {
     expect(shown?.persons.find((node) => node.personId === 'S')?.hiddenRelatives).toBeUndefined();
   });
 });
+
+describe('buildTreeGraph with only the direct line', () => {
+  const persons = [
+    'me',
+    'sis',
+    'wife',
+    'ex',
+    'kid',
+    'step',
+    'kidWife',
+    'grandkid',
+    'dad',
+    'mom',
+    'uncle',
+    'dadEx',
+    'half',
+    'gran',
+  ].map((id) => person(id));
+  const families = [
+    family('F1', ['dad', 'mom'], ['me', 'sis']),
+    family('F2', ['gran'], ['dad', 'uncle']),
+    family('F3', ['dad', 'dadEx'], ['half']),
+    family('F4', ['me', 'wife'], ['kid']),
+    family('F5', ['me', 'ex'], ['step']),
+    family('F6', ['kid', 'kidWife'], ['grandkid']),
+  ];
+
+  it('leaves out siblings and spouses and keeps every parent-child link', () => {
+    const view = buildTreeGraph('me', persons, families, 12, [], true);
+    expect(view?.persons.map((node) => node.personId).sort()).toEqual(
+      ['dad', 'gran', 'grandkid', 'kid', 'me', 'mom', 'step'].sort(),
+    );
+    const personOf = new Map(view?.persons.map((node) => [node.key, node.personId]));
+    const links = view?.unions.flatMap((union) =>
+      union.partnerKeys.flatMap((parent) =>
+        union.childKeys.map((child) => `${personOf.get(parent)}>${personOf.get(child)}`),
+      ),
+    );
+    expect(links?.sort()).toEqual(['dad>me', 'gran>dad', 'kid>grandkid', 'me>kid', 'me>step', 'mom>me']);
+    expect(view?.persons.every((node) => node.hiddenRelatives === undefined)).toBe(true);
+  });
+
+  it('hints only at the direct line continuing past the depth limit', () => {
+    const view = buildTreeGraph('me', persons, families, 1, [], true);
+    const hints = view?.persons
+      .filter((node) => node.hiddenRelatives !== undefined)
+      .map((node) => [node.personId, node.hiddenRelatives]);
+    expect(hints).toEqual([
+      ['dad', ['parents']],
+      ['kid', ['children']],
+    ]);
+  });
+});

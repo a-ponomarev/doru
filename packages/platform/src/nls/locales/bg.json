@@ -484,6 +484,7 @@
   "tree.canvas.addSpouse": "Добавяне на съпруг(а)",
   "tree.canvas.addToFamily": "Добавяне към семейството",
   "tree.canvas.cancel": "Отказ",
+  "tree.canvas.directOnly": "Direct relatives only",
   "tree.canvas.edit": "Редактиране",
   "tree.canvas.editFamily": "Редактиране на семейството",
   "tree.canvas.fit": "Побери в екрана",

@@ -20,6 +20,8 @@ export const treeTab: TabDescriptor = {
       loadFailed={context.tree.loadFailed}
       focusPersonId={context.treeFocusPersonId}
       onFocusPerson={context.onFocusPerson}
+      directOnly={context.directOnly}
+      onDirectOnlyChange={context.onDirectOnlyChange}
       api={{
         addPerson: context.tree.api.addPerson,
         addRelative: context.tree.addRelative,

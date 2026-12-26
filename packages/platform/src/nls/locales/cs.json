@@ -484,6 +484,7 @@
   "tree.canvas.addSpouse": "Přidat manžela/manželku",
   "tree.canvas.addToFamily": "Přidat do rodiny",
   "tree.canvas.cancel": "Zrušit",
+  "tree.canvas.directOnly": "Direct relatives only",
   "tree.canvas.edit": "Upravit",
   "tree.canvas.editFamily": "Upravit rodinu",
   "tree.canvas.fit": "Přizpůsobit obrazovce",

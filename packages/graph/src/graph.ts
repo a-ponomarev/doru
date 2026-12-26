@@ -4,6 +4,12 @@ import { compareFamilyChildren, compareFamilyPartners, compareFamilyUnions, pare
 /** Fixed depth of the tree view, matching the previous canvas. */
 export const FAMILY_TREE_GENERATIONS = 4;
 
+/**
+ * Depth of the direct-line view. Without side cards there is room for every
+ * known generation; the cap only bounds trees with many repeated ancestors.
+ */
+export const DIRECT_LINE_GENERATIONS = 12;
+
 export type FamilyTreeRole = 'focus' | 'ancestor' | 'descendant' | 'side';
 export type FamilyTreeLine = 'paternal' | 'maternal' | null;
 export type FamilyTreeSideKind = 'sibling' | 'spouse';
@@ -58,6 +64,9 @@ interface Index {
  *
  * A person is represented by one card even when they are a child in several
  * families; all parent families connect to that card through separate buses.
+ *
+ * `directOnly` leaves only the trunk: ancestors and descendants, with no
+ * siblings and no spouses.
  */
 export function buildTreeGraph(
   focusId: string,
@@ -65,6 +74,7 @@ export function buildTreeGraph(
   families: readonly NewRecord<FamilyRecord>[],
   generations: number = FAMILY_TREE_GENERATIONS,
   facts: readonly FactRecord[] = [],
+  directOnly = false,
 ): TreeGraph | null {
   const personById = new Map(persons.map((person) => [person.id, person]));
   if (!personById.has(focusId)) {
@@ -566,12 +576,20 @@ export function buildTreeGraph(
   const focus = addDirect(focusId, 'focus', 'focus', 0, null);
   buildAncestors(focus, new Set([focusId]));
   buildDescendants(focus, new Set([focusId]));
+  if (directOnly) {
+    keepDirectLine(nodes, unions);
+  }
 
   // Hidden relatives only warrant a hint when at least one of them is an
   // existing person that is not already shown on the canvas.
   const shownPersonIds = new Set([...nodes.values()].map((node) => node.personId));
   const hiddenKindsByNode = new Map<PersonOccurrence, Set<FamilyTreeHiddenRelative>>();
   for (const { node, kind, relatives } of deferredHiddenRelatives) {
+    // The direct line leaves side relatives out on purpose; only a trunk that
+    // continues past the depth limit deserves a hint.
+    if (directOnly && !continuesDirectLine(node, kind)) {
+      continue;
+    }
     if (relatives.some((personId) => personById.has(personId) && !shownPersonIds.has(personId))) {
       const kinds = hiddenKindsByNode.get(node) ?? new Set<FamilyTreeHiddenRelative>();
       kinds.add(kind);
@@ -590,6 +608,32 @@ export function buildTreeGraph(
     persons: [...nodes.values()],
     unions: [...unions.values()],
   };
+}
+
+/** Drops side cards, and every union that no longer connects two generations. */
+function keepDirectLine(nodes: Map<string, PersonOccurrence>, unions: Map<string, UnionOccurrence>): void {
+  for (const [key, node] of nodes) {
+    if (node.role === 'side') {
+      nodes.delete(key);
+    }
+  }
+  for (const [key, union] of unions) {
+    const partnerKeys = union.partnerKeys.filter((partnerKey) => nodes.has(partnerKey));
+    const childKeys = union.childKeys.filter((childKey) => nodes.has(childKey));
+    if (partnerKeys.length === 0 || childKeys.length === 0) {
+      unions.delete(key);
+    } else {
+      unions.set(key, { ...union, partnerKeys, childKeys });
+    }
+  }
+  for (const node of nodes.values()) {
+    node.parentUnionKeys = node.parentUnionKeys.filter((key) => unions.has(key));
+    node.partnerUnionKeys = node.partnerUnionKeys.filter((key) => unions.has(key));
+  }
+}
+
+function continuesDirectLine(node: PersonOccurrence, kind: FamilyTreeHiddenRelative): boolean {
+  return (kind === 'parents' && node.generation < 0) || (kind === 'children' && node.generation > 0);
 }
 
 function indexFamilies(families: readonly NewRecord<FamilyRecord>[]): Index {
