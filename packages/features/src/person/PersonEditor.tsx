@@ -1,5 +1,5 @@
 import { useEffect, useState, type FocusEventHandler, type ReactNode } from 'react';
-import { BookOpenText, Focus, House, Image as ImageIcon, StickyNote } from 'lucide-react';
+import { BookOpenText, Check, Focus, Image as ImageIcon, StickyNote } from 'lucide-react';
 import { Avatar } from '@doru/ui';
 import { Badge, Button, EditorPage, EntityViewCard, Field, IconButton, SectionCard, Select } from '@doru/ui';
 import { PERSON_FAMILIES_VISIBLE } from '@doru/platform';
@@ -265,16 +265,17 @@ export function PersonEditor({
               )}
             </>
           ) : (
-            <>
+            <div className="person-view-actions">
               {onToggleRoot !== undefined && (
-                <IconButton
+                <Button
+                  variant="secondary"
                   size="sm"
-                  variant={isRoot ? 'active' : 'ghost'}
-                  label={nls.t('tree.person.thisIsMe')}
                   aria-pressed={isRoot}
-                  icon={<House size={14} aria-hidden="true" />}
+                  icon={isRoot ? <Check size={14} aria-hidden="true" /> : undefined}
                   onClick={onToggleRoot}
-                />
+                >
+                  {nls.t('tree.person.thisIsMe')}
+                </Button>
               )}
               {!isFocus && onFocusPerson !== undefined && (
                 <IconButton
@@ -284,7 +285,7 @@ export function PersonEditor({
                   onClick={onFocusPerson}
                 />
               )}
-            </>
+            </div>
           )
         }
       />

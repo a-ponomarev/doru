@@ -89,3 +89,10 @@
 .side-search-group:first-of-type {
   margin-top: 0;
 }
+
+/* Saved-person header actions sit in one row; the card stacks them by default. */
+.person-view-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--doru-space-3);
+}

@@ -531,7 +531,7 @@
   "tree.people.generation.parents": "Поколение родителей",
   "tree.people.generation.up": "Поколений вверх: {0}",
   "tree.people.listLimit": "Показано {0} из {1} персон",
-  "tree.people.rootHint": "Откройте свою карточку и нажмите кнопку с домиком («{0}»), чтобы упорядочить людей относительно себя.",
+  "tree.people.rootHint": "Откройте свою карточку и нажмите «{0}», чтобы упорядочить людей относительно себя.",
   "tree.people.sort.closeness": "По близости ко мне",
   "tree.people.sort.generation": "По поколениям",
   "tree.people.sort.givenName": "По имени",
